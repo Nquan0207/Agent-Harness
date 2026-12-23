@@ -1,5 +1,7 @@
 # Agent Harness: design report
 
+Code: <https://github.com/Nquan0207/Agent-Harness>
+
 ## 1. Approach
 
 The model decides *what* to do next. The harness decides *whether* it may happen, runs it, and
@@ -115,10 +117,15 @@ the decider, and the reason the run ended.
 | Postman collection against a live server | 33 requests, 56 assertions, 0 failures |
 | Server killed with `kill -9` while waiting for approval | Run completed after restart, one incident |
 | Gemini and Claude adapters | Real SDKs against a local stub server, including retries on 429 |
-| Live Gemini and Claude APIs | **Not run yet**; needs an API key |
+| Dataset scenarios on live Gemini (`gemini-3.5-flash-lite`, free tier, 2026-12-23) | 12 of 12 passed in one run |
+| Live Claude API | **Not run yet**; needs a paid API key |
 
 The offline model is a fixed set of rules. Its results show that the harness works, not how well a
-real model performs. `harness eval` runs the same scenarios on a real model.
+real model performs. The Gemini result is a single run, and the checks cover the final status, the
+tools called and the incidents created, not the wording of the answers.
+
+The default `gemini-3.8-flash` could not be evaluated that day: Google answered most requests with
+503 or 504 because of high demand. The run stopped at its 180-second limit, as designed.
 
 ## 6. Setup
 

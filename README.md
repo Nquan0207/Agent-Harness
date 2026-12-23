@@ -68,6 +68,9 @@ Set the provider and its key in `.env`, then check it with `uv run harness eval 
 
 Google may use free-tier content to improve its products, so send only mock data there.
 
+If Gemini answers with 503 (high demand), use another model, for example
+`HARNESS_LLM_MODEL=gemini-3.5-flash-lite`.
+
 ## Environment variables
 
 All are optional. They can also go in `.env`.
