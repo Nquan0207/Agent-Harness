@@ -1,0 +1,54 @@
+[project]
+name = "agent-harness"
+version = "0.1.0"
+description = "A small, durable agent harness for an operations assistant"
+readme = "README.md"
+authors = [{ name = "Nquan0207" }]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.25.0",
+    "fastapi>=0.168.4",
+    "google-genai>=3.12.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "rich>=15.0.0",
+    "sqlalchemy>=2",
+    "typer>=0.29.5",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.scripts]
+harness = "agent_harness.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument", "fastapi.Depends", "fastapi.Query"]
+
+[tool.mypy]
+strict = true
+files = ["src"]

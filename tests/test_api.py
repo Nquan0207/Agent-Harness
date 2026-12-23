@@ -1,0 +1,80 @@
+"""The HTTP API end to end, on the offline rule-based model."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from agent_harness.api import create_app
+
+OBJECTIVE = "Check payment-api and create an incident if it is down"
+
+
+@pytest.fixture
+def client(make_service):
+    with TestClient(create_app(make_service())) as client:
+        yield client
+
+
+def start(client, objective=OBJECTIVE, **body):
+    response = client.post("/runs", json={"objective": objective, **body})
+    assert response.status_code == 202
+    assert response.headers["location"] == f"/runs/{response.json()['id']}"
+    return client.get(f"/runs/{response.json()['id']}", params={"wait": 10}).json()
+
+
+def decide(client, run, decision):
+    approval = run["pending_approvals"][0]["id"]
+    return client.post(
+        f"/runs/{run['id']}/approvals/{approval}",
+        json={"decision": decision, "decided_by": "alice"},
+    )
+
+
+@pytest.mark.parametrize(("decision", "incidents"), [("approve", 1), ("reject", 0)])
+def test_approval_flow(client, decision, incidents):
+    run = start(client)
+    assert run["status"] == "awaiting_approval"
+    assert client.get("/incidents").json() == []
+
+    assert decide(client, run, decision).status_code == 200
+    done = client.get(f"/runs/{run['id']}", params={"wait": 10}).json()
+    assert done["status"] == "completed"
+    assert len(client.get("/incidents").json()) == incidents
+
+    other = "reject" if decision == "approve" else "approve"
+    assert decide(client, run, other).status_code == 409
+    trace = client.get(f"/runs/{run['id']}/trace").json()
+    assert [e["type"] for e in trace][-1] == "run.finished"
+    roles = [m["role"] for m in client.get(f"/runs/{run['id']}/messages").json()]
+    assert roles == ["user", "assistant", "tool", "assistant", "tool", "assistant"]
+
+
+def test_limits_can_be_lowered_per_run(client):
+    run = start(client, limits={"max_steps": 1})
+    assert (run["status"], run["stop_reason"]) == ("limit_exceeded", "max_steps")
+
+
+def test_cancel(client):
+    run = start(client)
+    assert client.post(f"/runs/{run['id']}/cancel").json()["status"] == "cancelled"
+    assert client.get("/runs", params={"status": "cancelled"}).json()[0]["id"] == run["id"]
+    assert client.post(f"/runs/{run['id']}/cancel").status_code == 200
+
+    finished = start(client, "What is the severity policy?")
+    assert client.post(f"/runs/{finished['id']}/cancel").status_code == 409
+
+
+def test_invalid_requests(client):
+    assert client.post("/runs", json={"objective": ""}).status_code == 422
+    assert client.post("/runs", json={"objective": "ok go", "extra": 1}).status_code == 422
+    assert client.get("/runs/run_missing").status_code == 404
+    assert client.get("/runs/run_missing/trace").status_code == 404
+
+
+def test_api_key(make_service):
+    with TestClient(create_app(make_service(api_key="secret"))) as client:
+        assert client.get("/health").status_code == 200
+        assert client.get("/runs").status_code == 401
+        assert client.get("/runs", headers={"X-API-Key": "wrong"}).status_code == 401
+        assert client.get("/runs", headers={"X-API-Key": "secret"}).status_code == 200
