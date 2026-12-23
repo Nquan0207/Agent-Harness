@@ -128,5 +128,6 @@ uv run ruff check . && uv run mypy
 
 ## Mock data
 
-The files are in `src/agent_harness/data/`. To publish them to Hugging Face, run
+The files are in `src/agent_harness/data/` and published at
+<https://huggingface.co/datasets/Quan0207/ops-assistant-mock>. To publish a new version, run
 `hf auth login` and then `scripts/publish_dataset.sh`.

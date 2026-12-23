@@ -1,6 +1,8 @@
 # Agent Harness: design report
 
-Code: <https://github.com/Nquan0207/Agent-Harness>
+- Code: <https://github.com/Nquan0207/Agent-Harness>
+- Mock dataset: <https://huggingface.co/datasets/Quan0207/ops-assistant-mock>
+- Postman collection: [agent-harness.postman_collection.json](../postman/agent-harness.postman_collection.json)
 
 ## 1. Approach
 
