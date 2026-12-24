@@ -31,9 +31,29 @@ The run pauses and shows the incident. Answer `y` to create it or `n` to reject 
 | `harness show <run_id>` | Result of a run |
 | `harness resume <run_id>` | Continue a paused or interrupted run |
 | `harness eval` | Run the 12 dataset scenarios against the configured model |
-| `harness serve` | Start the HTTP API on port 8000 |
+| `harness serve` | Start the web page and the HTTP API on port 8000 |
 
 Prefix each command with `uv run`.
+
+## Web page
+
+```bash
+uv run harness serve        # then open http://127.0.0.1:8000
+```
+
+![A run waiting for approval in the web page](docs/web-ui.png)
+
+Start a run, follow each step on a live timeline, approve or reject incidents, and look back at
+earlier runs. The page is in Vietnamese and has a light and a dark theme. It is plain HTML, CSS and
+JavaScript served by the API, so there is nothing to build. If `HARNESS_API_KEY` is set, the page
+asks for it.
+
+The design takes ideas, but no code, from [Trigger.dev](https://github.com/triggerdotdev/trigger.dev)
+(timeline and step details), [Agent Inbox](https://github.com/langchain-ai/agent-inbox) (approval
+queue), [Inngest](https://github.com/inngest/inngest) (run list) and
+[AI Elements](https://github.com/vercel/ai-elements) (prompt box and tool states). The bundled fonts
+Be Vietnam Pro and JetBrains Mono (OFL 1.1) and the Lucide icons (ISC) keep their licences in
+`src/agent_harness/web/`.
 
 ## HTTP API
 
@@ -124,7 +144,7 @@ uv run ruff check . && uv run mypy
 | Validation, timeouts, retries | `tests/test_tools.py` |
 | Restart, crashed and competing workers | `tests/test_recovery.py` |
 | Gemini and Claude translation | `tests/test_llm_adapters.py` |
-| API and CLI | `tests/test_api.py`, `tests/test_cli.py` |
+| API, web page and CLI | `tests/test_api.py`, `tests/test_cli.py` |
 
 ## Mock data
 

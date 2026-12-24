@@ -1,4 +1,4 @@
-"""HTTP API. Runs execute in the background; clients poll or long-poll for the result."""
+"""HTTP API and the web page that uses it. Runs execute in the background; clients poll."""
 
 from __future__ import annotations
 
@@ -9,11 +9,14 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.types import Scope
 
 from agent_harness.config import Settings
 from agent_harness.domain import (
@@ -31,6 +34,23 @@ from agent_harness.service import HarnessService
 from agent_harness.storage.repository import ConflictError, NotFoundError
 from agent_harness.tools.incidents import Incident
 from agent_harness.tracing import configure_logging
+
+WEB_DIR = Path(__file__).parent / "web"
+#: The page shows text written by a model and has an approve button: allow no inline or foreign
+#: scripts, and no framing by another site.
+WEB_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "Cache-Control": "no-cache",
+}
+
+
+class WebFiles(StaticFiles):
+    """Browsers must revalidate, so a new version of the page is never mixed with an old one."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 class Body(BaseModel):
@@ -94,6 +114,8 @@ class RunSummary(BaseModel):
     objective: str
     status: RunStatus
     stop_reason: StopReason | None
+    steps: int
+    active_seconds: float
     created_at: datetime
 
 
@@ -155,6 +177,12 @@ def create_app(service: HarnessService | None = None) -> FastAPI:
     @app.exception_handler(ConflictError)
     async def conflict(_request: Request, exc: ConflictError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=409)
+
+    @app.get("/", include_in_schema=False)
+    async def web() -> FileResponse:
+        return FileResponse(WEB_DIR / "index.html", headers=WEB_HEADERS)
+
+    app.mount("/web", WebFiles(directory=WEB_DIR))
 
     @app.get("/health")
     async def health() -> dict[str, str]:

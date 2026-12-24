@@ -8,6 +8,7 @@ unhealthy; then summarise what the tools returned.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from typing import Any
 
@@ -24,8 +25,10 @@ from agent_harness.serialization import to_json
 from agent_harness.tools.base import ToolSpec
 from agent_harness.tools.service_status import ServiceCatalog
 
+#: English and Vietnamese.
 _WANTS_INCIDENT = re.compile(
-    r"\b(create|open|raise|file|log|report)\b[^.?!]*\b(incident|ticket)\b", re.IGNORECASE
+    r"\b(create|open|raise|file|log|report|tạo|mở|báo)\b[^.?!]*\b(incident|ticket|sự cố)\b",
+    re.IGNORECASE,
 )
 _SEVERITY = {"outage": "critical", "degraded": "high"}
 
@@ -37,7 +40,9 @@ class RuleBasedLLM:
     async def complete(
         self, *, system: str, history: Sequence[Message], tools: Sequence[ToolSpec]
     ) -> LLMResponse:
-        objective = next(m.text for m in history if isinstance(m, UserMessage))
+        objective = unicodedata.normalize(
+            "NFC", next(m.text for m in history if isinstance(m, UserMessage))
+        )
         results = [r for m in history if isinstance(m, ToolResultsMessage) for r in m.results]
         message = self._next(objective, results)
         return LLMResponse(

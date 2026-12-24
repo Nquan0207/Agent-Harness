@@ -25,7 +25,7 @@ def llm_factory(settings: Settings, catalog: ServiceCatalog) -> LLMFactory:
             case "gemini":
                 from agent_harness.llm.gemini import GeminiClient
 
-                if settings.gemini_api_key is None:
+                if not settings.gemini_api_key:  # Missing, or left empty in .env.
                     raise LLMError("GEMINI_API_KEY is not set.")
                 return GeminiClient(
                     api_key=settings.gemini_api_key.get_secret_value(),

@@ -12,7 +12,8 @@ records it. No agent framework is used, because the loop is the subject of this 
 ```mermaid
 flowchart LR
     CLI --> S[HarnessService]
-    API[FastAPI] --> S
+    Web[Web page] --> API[FastAPI]
+    API --> S
     S --> E[AgentEngine: loop and limits]
     E --> L[LLMClient: mock, Gemini, Claude]
     E --> X[ToolExecutor: approval gate, timeout, retry, validation]
@@ -25,6 +26,7 @@ flowchart LR
 |---|---|---|
 | Language | Python 3.12, asyncio | LLM and tool calls are I/O; read-only tools run in parallel |
 | API and CLI | FastAPI, Typer | Both call the same service class |
+| Web page | Plain HTML, CSS and JavaScript | Uses only the public API; no build step |
 | Validation | Pydantic | One model gives the JSON schema for the LLM and the runtime check |
 | Storage | SQLite through SQLAlchemy | No setup needed |
 | LLM | Small interface with three implementations | Tests and demos need no key |
@@ -114,7 +116,8 @@ the decider, and the reason the run ended.
 
 | Check | Result |
 |---|---|
-| Automated tests | 80 passed, 96% line coverage |
+| Automated tests | 84 passed, 97% line coverage |
+| Web page in headless Chrome, offline model | Approve, reject, cancel, API key, two tabs on one approval, HTML in an objective, phone width, server killed while waiting: all passed |
 | Dataset scenarios on the offline model | 12 of 12 passed |
 | Postman collection against a live server | 33 requests, 56 assertions, 0 failures |
 | Server killed with `kill -9` while waiting for approval | Run completed after restart, one incident |
@@ -138,6 +141,7 @@ Installation, environment variables and the Postman collection are described in 
 
 - **Identity:** the API has one optional shared key, and `decided_by` is not verified.
 - **Scale:** runs execute inside the API process, and SQLite allows one writer at a time.
+- **Web page:** it polls the API, and its browser checks are not part of CI.
 - **Search:** keyword matching only; it misses synonyms.
 - **Context:** long conversations are not summarised; the step limit keeps them short.
 - **Idempotency** depends on the external system honouring the key. The mock does; a real one must

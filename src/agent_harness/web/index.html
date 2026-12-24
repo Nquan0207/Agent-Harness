@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Harness</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="preload" href="/web/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/style.css">
+<script src="/web/theme.js"></script>
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="#new"><img src="/web/icon.svg" alt="" width="26" height="26">Agent Harness</a>
+  <nav id="nav" aria-label="Chính"></nav>
+  <div class="foot">
+    <p id="model" class="model"></p>
+    <div class="tools">
+      <a href="/docs" target="_blank" rel="noopener"><svg><use href="/web/icons.svg#book-open"/></svg>Tài liệu API</a>
+      <button type="button" id="theme" class="icon"></button>
+    </div>
+  </div>
+</aside>
+<div class="page">
+  <p id="offline" class="offline" role="alert" hidden>Mất kết nối tới server. Trang sẽ tự kết nối lại.</p>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script src="/web/app.js" type="module"></script>
+<noscript>Trang này cần JavaScript.</noscript>
+</body>
+</html>

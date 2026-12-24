@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -78,3 +81,34 @@ def test_api_key(make_service):
         assert client.get("/runs").status_code == 401
         assert client.get("/runs", headers={"X-API-Key": "wrong"}).status_code == 401
         assert client.get("/runs", headers={"X-API-Key": "secret"}).status_code == 200
+
+
+def test_web_page_is_served_with_a_strict_policy(make_service):
+    # Without a key: the page itself holds no data and asks for the key.
+    with TestClient(create_app(make_service(api_key="secret"))) as client:
+        page = client.get("/")
+        assert page.status_code == 200
+        policy = page.headers["content-security-policy"]
+        assert "default-src 'self'" in policy
+        assert "frame-ancestors 'none'" in policy
+        assert "unsafe-inline" not in policy
+        for asset in re.findall(r'(?:src|href)="(/web/[^"]+)"', page.text):
+            assert client.get(asset).status_code == 200, asset
+
+
+@pytest.mark.parametrize(
+    "objective",
+    [
+        "Kiểm tra payment-api, nếu đang down thì tạo incident",
+        unicodedata.normalize("NFD", "Kiểm tra payment-api rồi mở sự cố"),
+    ],
+)
+def test_offline_model_understands_vietnamese_incident_requests(client, objective):
+    assert start(client, objective)["status"] == "awaiting_approval"
+
+
+def test_empty_provider_key_is_reported_clearly(make_service):
+    with TestClient(create_app(make_service(llm_provider="gemini", gemini_api_key=""))) as client:
+        run = start(client)
+    assert (run["status"], run["stop_reason"]) == ("failed", "llm_error")
+    assert run["error"] == "GEMINI_API_KEY is not set."
