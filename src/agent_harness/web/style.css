@@ -78,6 +78,8 @@ nav b.hot { background: var(--ask-bg); color: var(--ask); font-weight: 600; }
 .tools { display: flex; align-items: center; justify-content: space-between; padding-left: 10px; }
 .tools a { display: flex; align-items: center; gap: 9px; min-height: 38px; color: var(--soft); font-size: 14px; text-decoration: none; }
 .tools a:hover { color: var(--ink); }
+.tools .row { gap: 0; margin-left: auto; }
+#language { font-size: 13.5px; font-weight: 600; }
 
 .offline { padding: 9px 20px; background: var(--bad-bg); color: var(--bad); font-weight: 500; }
 main { max-width: 1320px; margin: 0 auto; padding: 30px 32px 64px; }

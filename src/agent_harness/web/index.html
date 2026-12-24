@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,20 +12,20 @@
 <body>
 <aside class="side">
   <a class="brand" href="#new"><img src="/web/icon.svg" alt="" width="26" height="26">Agent Harness</a>
-  <nav id="nav" aria-label="Chính"></nav>
+  <nav id="nav" aria-label="Main"></nav>
   <div class="foot">
     <p id="model" class="model"></p>
     <div class="tools">
-      <a href="/docs" target="_blank" rel="noopener"><svg><use href="/web/icons.svg#book-open"/></svg>Tài liệu API</a>
-      <button type="button" id="theme" class="icon"></button>
+      <a href="/docs" target="_blank" rel="noopener"><svg><use href="/web/icons.svg#book-open"/></svg><span id="docs">API docs</span></a>
+      <span class="row"><button type="button" id="language" class="icon"></button><button type="button" id="theme" class="icon"></button></span>
     </div>
   </div>
 </aside>
 <div class="page">
-  <p id="offline" class="offline" role="alert" hidden>Mất kết nối tới server. Trang sẽ tự kết nối lại.</p>
+  <p id="offline" class="offline" role="alert" hidden>Lost the connection to the server. The page reconnects by itself.</p>
   <main id="main" tabindex="-1"></main>
 </div>
 <script src="/web/app.js" type="module"></script>
-<noscript>Trang này cần JavaScript.</noscript>
+<noscript>This page needs JavaScript.</noscript>
 </body>
 </html>

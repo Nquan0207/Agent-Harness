@@ -44,7 +44,7 @@ uv run harness serve        # then open http://127.0.0.1:8000
 ![A run waiting for approval in the web page](docs/web-ui.png)
 
 Start a run, follow each step on a live timeline, approve or reject incidents, and look back at
-earlier runs. The page is in Vietnamese and has a light and a dark theme. It is plain HTML, CSS and
+earlier runs. The page is in English, with a button to switch to Vietnamese (`VI`/`EN`), and has a light and a dark theme. It is plain HTML, CSS and
 JavaScript served by the API, so there is nothing to build. If `HARNESS_API_KEY` is set, the page
 asks for it.
 
@@ -114,6 +114,10 @@ All are optional. They can also go in `.env`.
 | `HARNESS_DATABASE_URL` | `sqlite:///harness.db` | SQLAlchemy URL |
 | `HARNESS_API_KEY` | | If set, the API requires it in `X-API-Key` |
 | `HARNESS_LOG_LEVEL` | `INFO` | Log level |
+
+Rarely needed: `HARNESS_LLM_MAX_OUTPUT_TOKENS`, `HARNESS_TOOL_BACKOFF_BASE_S`,
+`HARNESS_TOOL_BACKOFF_MAX_S`, `HARNESS_LEASE_TTL_S`, `HARNESS_SWEEP_INTERVAL_S` and
+`HARNESS_DATA_DIR`; see `src/agent_harness/config.py`.
 
 ## Try the failure paths
 

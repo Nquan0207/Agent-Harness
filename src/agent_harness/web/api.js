@@ -1,5 +1,6 @@
 // Client for the harness's public HTTP API.
 
+import { t } from './i18n.js';
 import { $, store } from './ui.js';
 
 export class ApiError extends Error {
@@ -24,7 +25,7 @@ export async function api(path, body) {
     });
   } catch {
     $('offline').hidden = false;
-    throw new ApiError(0, 'Không kết nối được tới server.');
+    throw new ApiError(0, t('noConnection'));
   }
   $('offline').hidden = true;
   // The Date header has whole seconds; ignore differences it cannot measure.
@@ -35,5 +36,5 @@ export async function api(path, body) {
   const detail = data?.detail;
   throw new ApiError(response.status, Array.isArray(detail)
     ? detail.map((d) => `${d.loc?.at(-1)}: ${d.msg}`).join('; ')
-    : detail || `Server trả lỗi ${response.status}.`);
+    : detail || t('serverError', response.status));
 }

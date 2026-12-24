@@ -35,30 +35,6 @@ export const store = {
   set(area, key, value) { try { window[area].setItem(key, value); } catch { /* Not saved. */ } },
 };
 
-export const number = (n) => n.toLocaleString('vi-VN');
-export const duration = (ms) => {
-  if (ms > 0 && ms < 1) return '<1 ms';
-  const seconds = Math.floor((ms % 60_000) / 1000);
-  if (ms >= 60_000) return `${Math.floor(ms / 60_000)} phút${seconds ? ` ${seconds} giây` : ''}`;
-  return ms >= 1000 ? `${number(Math.round(ms / 100) / 10)} giây` : `${number(Math.round(ms))} ms`;
-};
-export function when(iso) {
-  const date = new Date(iso);
-  const today = date.toDateString() === new Date().toDateString();
-  return date.toLocaleString('vi-VN', today
-    ? { hour: '2-digit', minute: '2-digit' }
-    : { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-}
-
-const STATUS = {
-  running: 'Đang chạy',
-  awaiting_approval: 'Chờ duyệt',
-  completed: 'Hoàn thành',
-  failed: 'Thất bại',
-  limit_exceeded: 'Chạm giới hạn',
-  cancelled: 'Đã huỷ',
-};
-export const status = (name) => h('span', { className: `status ${name}` }, h('i', { className: 'dot' }), STATUS[name] ?? name);
 export const severity = (level) => h('span', { className: `sev ${level}` }, level);
 
 /** The small part of Markdown that models use in answers: lists, headings, bold and code. */

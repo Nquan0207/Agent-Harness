@@ -4,6 +4,11 @@
 - Mock dataset: <https://huggingface.co/datasets/Quan0207/ops-assistant-mock>
 - Postman collection: [agent-harness.postman_collection.json](../postman/agent-harness.postman_collection.json)
 
+**What it does.** A person writes an objective, for example "Check payment-api and create an incident
+if it is down". The agent checks service health with `get_service_status`, reads runbooks with
+`search_knowledge_base`, and answers. If it wants to call `create_incident`, the run stops until a
+person approves or rejects the exact incident. It is used through a web page, an HTTP API or a CLI.
+
 ## 1. Approach
 
 The model decides *what* to do next. The harness decides *whether* it may happen, runs it, and
@@ -134,8 +139,31 @@ The default `gemini-3.8-flash` could not be evaluated that day: Google answered 
 
 ## 6. Setup
 
-Installation, environment variables and the Postman collection are described in the
-[README](../README.md).
+```bash
+uv sync
+uv run harness serve    # web page: http://127.0.0.1:8000, API docs: http://127.0.0.1:8000/docs
+```
+
+**Environment variables.** All are optional; without any, the offline model is used. They can be set
+in the shell or in `.env`. These are the main ones; the [README](../README.md#environment-variables)
+lists the rest.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HARNESS_LLM_PROVIDER` | `mock` | `mock` (offline), `gemini` or `anthropic` |
+| `HARNESS_LLM_MODEL` | per provider | Model ID, for example `gemini-3.5-flash-lite` |
+| `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` | | Key of the chosen provider |
+| `HARNESS_API_KEY` | | If set, the API and the web page require it |
+| `HARNESS_DATABASE_URL` | `sqlite:///harness.db` | Where state is stored |
+| `HARNESS_MAX_STEPS`, `HARNESS_MAX_SECONDS`, `HARNESS_MAX_TOOL_CALLS` | `12`, `180`, `20` | Limits of one run |
+| `HARNESS_TOOL_TIMEOUT_S`, `HARNESS_TOOL_MAX_ATTEMPTS` | `5`, `3` | Timeout and attempts of a tool call |
+| `HARNESS_APPROVAL_TTL_S` | `3600` | Time to decide on an approval |
+
+**Postman collection.** Import
+[agent-harness.postman_collection.json](../postman/agent-harness.postman_collection.json), start the
+server with the offline model, and run the folders in order: successful run, approval, rejection,
+tool failures, limits, cancelling and invalid requests. The collection stores run and approval IDs
+by itself. Set its `api_key` variable only if the server uses `HARNESS_API_KEY`.
 
 ## 7. Limitations
 
