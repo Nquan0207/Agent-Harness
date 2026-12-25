@@ -52,8 +52,8 @@ The design takes ideas, but no code, from [Trigger.dev](https://github.com/trigg
 (timeline and step details), [Agent Inbox](https://github.com/langchain-ai/agent-inbox) (approval
 queue), [Inngest](https://github.com/inngest/inngest) (run list) and
 [AI Elements](https://github.com/vercel/ai-elements) (prompt box and tool states). The bundled fonts
-Be Vietnam Pro and JetBrains Mono (OFL 1.1) and the Lucide icons (ISC) keep their licences in
-`src/agent_harness/web/`.
+Be Vietnam Pro and JetBrains Mono (OFL 1.1), the Lucide icons (ISC) and Swagger UI 5.36.0
+(Apache 2.0, for the API docs page) keep their licences in `src/agent_harness/web/`.
 
 ## HTTP API
 

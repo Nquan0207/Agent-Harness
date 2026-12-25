@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.types import Scope
@@ -167,7 +168,10 @@ def create_app(service: HarnessService | None = None) -> FastAPI:
             await sweeper
         await harness.shutdown()
 
-    app = FastAPI(title="Agent Harness", version="0.1.0", lifespan=lifespan)
+    # FastAPI's own documentation pages load their scripts from a CDN and stay blank without it.
+    app = FastAPI(
+        title="Agent Harness", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
+    )
     app.state.service = harness
 
     @app.exception_handler(NotFoundError)
@@ -181,6 +185,16 @@ def create_app(service: HarnessService | None = None) -> FastAPI:
     @app.get("/", include_in_schema=False)
     async def web() -> FileResponse:
         return FileResponse(WEB_DIR / "index.html", headers=WEB_HEADERS)
+
+    @app.get("/docs", include_in_schema=False)
+    async def docs() -> HTMLResponse:
+        return get_swagger_ui_html(
+            openapi_url="/openapi.json",
+            title="Agent Harness API",
+            swagger_js_url="/web/swagger/swagger-ui-bundle.js",
+            swagger_css_url="/web/swagger/swagger-ui.css",
+            swagger_favicon_url="/web/icon.svg",
+        )
 
     app.mount("/web", WebFiles(directory=WEB_DIR))
 

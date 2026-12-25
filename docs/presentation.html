@@ -294,7 +294,7 @@ uv run harness run "Check payment-api and create an incident if it is down"
 uv run harness trace &lt;run_id&gt;   # every step
 uv run harness eval             # 12 scenarios
 uv run harness serve            # web page and API on port 8000
-uv run pytest                   # 84 tests</pre>
+uv run pytest                   # 85 tests</pre>
       <button id="copy">Copy the install and run commands</button>
       <p class="lead">For a real model, set <code>HARNESS_LLM_PROVIDER</code> and <code>GEMINI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> in <code>.env</code>.</p>
     </div>
@@ -316,7 +316,7 @@ uv run pytest                   # 84 tests</pre>
   <p class="lead">They cover lookups, diagnosis, approval, rejection, tool failures, prompt injection and the step limit.</p>
   <div class="nums">
     <div><b>12/12</b><span>scenarios passed with <code>gemini-3.5-flash-lite</code>, and with the offline model</span></div>
-    <div><b>84</b><span>automated tests, 97% line coverage</span></div>
+    <div><b>85</b><span>automated tests, 97% line coverage</span></div>
     <div><b>56</b><span>Postman checks against a running server, 0 failures</span></div>
     <div><b>1</b><span>incident, and only one, after <code>kill -9</code> on the server during an approval and a restart</span></div>
   </div>
@@ -529,7 +529,7 @@ const VI={
 "Source code on GitHub": "Mã nguồn trên GitHub",
 "Design report": "Báo cáo thiết kế",
 "Dataset on Hugging Face": "Dataset trên Hugging Face",
-"git clone https://github.com/Nquan0207/Agent-Harness.git\ncd Agent-Harness\nuv sync\nuv run harness run \"Check payment-api and create an incident if it is down\"\n\nuv run harness trace &lt;run_id&gt;   # every step\nuv run harness eval             # 12 scenarios\nuv run harness serve            # web page and API on port 8000\nuv run pytest                   # 84 tests": "git clone https://github.com/Nquan0207/Agent-Harness.git\ncd Agent-Harness\nuv sync\nuv run harness run \"Check payment-api and create an incident if it is down\"\n\nuv run harness trace &lt;run_id&gt;   # xem từng bước\nuv run harness eval             # 12 kịch bản\nuv run harness serve            # web và API, cổng 8000\nuv run pytest                   # 84 test",
+"git clone https://github.com/Nquan0207/Agent-Harness.git\ncd Agent-Harness\nuv sync\nuv run harness run \"Check payment-api and create an incident if it is down\"\n\nuv run harness trace &lt;run_id&gt;   # every step\nuv run harness eval             # 12 scenarios\nuv run harness serve            # web page and API on port 8000\nuv run pytest                   # 85 tests": "git clone https://github.com/Nquan0207/Agent-Harness.git\ncd Agent-Harness\nuv sync\nuv run harness run \"Check payment-api and create an incident if it is down\"\n\nuv run harness trace &lt;run_id&gt;   # xem từng bước\nuv run harness eval             # 12 kịch bản\nuv run harness serve            # web và API, cổng 8000\nuv run pytest                   # 85 test",
 "Contents": "Mục lục",
 "Architecture diagram, scrolls sideways": "Sơ đồ kiến trúc, cuộn ngang được",
 "The CLI, the web page and the HTTP API call HarnessService, which drives AgentEngine. The engine asks the LLM and calls ToolExecutor. create_incident runs only with an approved record. All state is in SQLite.": "CLI, trang web và HTTP API gọi HarnessService, service chạy AgentEngine. Engine hỏi LLM và gọi ToolExecutor. create_incident chỉ chạy được khi có bản ghi đã duyệt. Mọi trạng thái lưu trong SQLite.",

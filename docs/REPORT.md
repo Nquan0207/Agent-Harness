@@ -121,7 +121,7 @@ the decider, and the reason the run ended.
 
 | Check | Result |
 |---|---|
-| Automated tests | 84 passed, 97% line coverage |
+| Automated tests | 85 passed, 97% line coverage |
 | Web page in headless Chrome, offline model | Approve, reject, cancel, API key, two tabs on one approval, HTML in an objective, phone width, server killed while waiting: all passed |
 | Dataset scenarios on the offline model | 12 of 12 passed |
 | Postman collection against a live server | 33 requests, 56 assertions, 0 failures |

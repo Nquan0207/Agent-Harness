@@ -96,6 +96,16 @@ def test_web_page_is_served_with_a_strict_policy(make_service):
             assert client.get(asset).status_code == 200, asset
 
 
+def test_api_docs_load_nothing_from_other_sites(client):
+    page = client.get("/docs")
+    assert page.status_code == 200
+    assets = re.findall(r'(?:src|href)="([^"]+)"', page.text)
+    assert len(assets) == 3
+    for asset in assets:
+        assert asset.startswith("/web/"), asset
+        assert client.get(asset).status_code == 200, asset
+
+
 @pytest.mark.parametrize(
     "objective",
     [
