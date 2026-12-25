@@ -75,6 +75,13 @@ def test_invalid_requests(client):
     assert client.get("/runs/run_missing/trace").status_code == 404
 
 
+def test_health_reports_the_limits_of_a_run(make_service):
+    with TestClient(create_app(make_service(max_steps=7))) as client:
+        limits = client.get("/health").json()["limits"]
+        assert limits == {"max_steps": 7, "max_seconds": 180, "max_tool_calls": 20}
+        assert start(client)["limits"] == limits
+
+
 def test_api_key(make_service):
     with TestClient(create_app(make_service(api_key="secret"))) as client:
         assert client.get("/health").status_code == 200

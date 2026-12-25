@@ -73,20 +73,30 @@ async function start(objective, limits = {}) {
   location.hash = run.id;
 }
 
+/** Show the server's limits as faint text. A request can only lower them, so they are the maximum. */
+function drawLimits(panel) {
+  if (!server || !panel) return;
+  for (const input of panel.querySelectorAll('input')) input.placeholder = input.max = server.limits[input.id];
+}
+
 function newView(main) {
   const objective = h('textarea', {
     id: 'objective', required: true, minLength: 3, maxLength: 4000, 'aria-label': t('request'),
     placeholder: t('placeholder'), value: draft('objective'),
   });
-  const field = (id, label) => h('label', {}, label, h('input', { id, type: 'number', min: 1, placeholder: t('default'), value: draft(id) }));
+  const field = (id, label) => h('label', {}, label, h('input', { id, type: 'number', min: 1, value: draft(id) }));
   const fields = ['max_steps', 'max_seconds', 'max_tool_calls'];
   const limits = h('div', { className: 'limits', id: 'limits', hidden: true },
     field(fields[0], t('maxSteps')), field(fields[1], t('maxSeconds')), field(fields[2], t('maxTools')));
+  drawLimits(limits);
   const toggle = h('button', { type: 'button', className: 'ghost', 'aria-expanded': 'false', 'aria-controls': 'limits' }, icon('sliders-horizontal'), t('limits'));
-  toggle.onclick = () => { limits.hidden = !limits.hidden; toggle.setAttribute('aria-expanded', String(!limits.hidden)); };
+  const open = (yes) => { limits.hidden = !yes; toggle.setAttribute('aria-expanded', String(yes)); };
+  toggle.onclick = () => open(limits.hidden);
   const submit = h('button', { type: 'submit', className: 'primary' }, t('start'), icon('arrow-up'));
   const error = h('p', { className: 'error', role: 'alert' });
   const form = h('form', { className: 'composer card' }, objective, limits, h('div', { className: 'bar' }, toggle, submit));
+  // The browser cannot point at a wrong number in a closed panel.
+  limits.addEventListener('invalid', () => open(true), true);
   form.onsubmit = async (e) => {
     e.preventDefault();
     submit.disabled = true;
@@ -508,5 +518,5 @@ $('language').onclick = () => {
 
 setLanguage(language);
 drawFrame();
-api('/health').then((health) => { server = health; drawFrame(); }).catch(() => {});
+api('/health').then((health) => { server = health; drawFrame(); drawLimits($('limits')); }).catch(() => {});
 route();

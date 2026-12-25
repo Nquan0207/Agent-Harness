@@ -23,7 +23,7 @@ const en = {
   heading: 'What do you need checked?',
   intro: 'The assistant checks service health and reads the documentation. To create an incident, it must wait for your approval.',
   request: 'Request', placeholder: 'For example: Check payment-api and tell me what to do', limits: 'Limits', start: 'Start',
-  maxSteps: 'Maximum steps', maxSeconds: 'Maximum seconds', maxTools: 'Tool calls', default: 'Default', waitingForYou: 'Waiting for your approval',
+  maxSteps: 'Maximum steps', maxSeconds: 'Maximum seconds', maxTools: 'Tool calls', waitingForYou: 'Waiting for your approval',
   examples: [
     ['Check payment-api and create an incident if it is down', 'Needs your approval first'],
     ['What is the status of flaky-gateway?', 'Times out once, then succeeds'],
@@ -78,7 +78,7 @@ const vi = {
   heading: 'Bạn cần kiểm tra việc gì?',
   intro: 'Trợ lý tự xem trạng thái dịch vụ và tra tài liệu. Muốn tạo incident, nó phải chờ bạn duyệt.',
   request: 'Yêu cầu', placeholder: 'Ví dụ: Kiểm tra payment-api và cho biết cần làm gì', limits: 'Giới hạn', start: 'Bắt đầu',
-  maxSteps: 'Số bước tối đa', maxSeconds: 'Số giây tối đa', maxTools: 'Số lần gọi tool', default: 'Mặc định', waitingForYou: 'Đang chờ bạn duyệt',
+  maxSteps: 'Số bước tối đa', maxSeconds: 'Số giây tối đa', maxTools: 'Số lần gọi tool', waitingForYou: 'Đang chờ bạn duyệt',
   examples: [
     ['Kiểm tra payment-api, nếu đang down thì tạo incident', 'Cần bạn duyệt trước khi tạo'],
     ['Trạng thái của flaky-gateway thế nào?', 'Timeout một lần rồi tự thử lại'],

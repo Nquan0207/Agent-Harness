@@ -91,6 +91,13 @@ class Usage(BaseModel):
     output_tokens: int
 
 
+class Health(BaseModel):
+    status: Literal["ok"] = "ok"
+    provider: str
+    model: str
+    limits: RunLimits = Field(description="Defaults for a run, and the most a request can ask for.")
+
+
 class RunView(BaseModel):
     id: str
     objective: str
@@ -199,9 +206,12 @@ def create_app(service: HarnessService | None = None) -> FastAPI:
     app.mount("/web", WebFiles(directory=WEB_DIR))
 
     @app.get("/health")
-    async def health() -> dict[str, str]:
+    async def health() -> Health:
         s = harness.settings
-        return {"status": "ok", "provider": s.llm_provider, "model": s.model}
+        limits = RunLimits(
+            max_steps=s.max_steps, max_seconds=s.max_seconds, max_tool_calls=s.max_tool_calls
+        )
+        return Health(provider=s.llm_provider, model=s.model, limits=limits)
 
     auth = [Depends(require_api_key)]
 
