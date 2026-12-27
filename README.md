@@ -10,7 +10,8 @@ The harness around the model owns the loop, the state, the limits and the approv
 - **Runs without an API key:** an offline rule-based model is the default. Gemini and Claude are
   optional.
 
-Design, database and limitations: [docs/REPORT.md](docs/REPORT.md).
+Design, database and limitations: [docs/REPORT.md](docs/REPORT.md). Slides:
+[agent-harness.pptx](docs/slides/agent-harness.pptx).
 
 ## Run it
 
